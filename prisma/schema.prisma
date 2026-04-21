@@ -1,0 +1,49 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model UserProfile {
+  id                String   @id @default(uuid())
+  email             String   @unique
+  resumeUrl         String?
+  resumeFilename    String?
+  resumeMimeType    String?
+  location          String?
+  keywords          Json?
+  preferLanguages   Json?
+  seniority         String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  runs              Run[]
+}
+
+model Run {
+  id              String      @id @default(uuid())
+  status          String      @default("PENDING")
+  stage           String?
+  errorCode       String?
+  errorMessage    String?
+
+  inputJson       Json?
+  resultJson      Json?
+
+  lastHeartbeatAt DateTime    @default(now())
+  startedAt       DateTime    @default(now())
+  finishedAt      DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  profileId       String
+  profile         UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
